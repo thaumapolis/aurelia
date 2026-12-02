@@ -2,7 +2,7 @@
 
 <!-- Front page image: docs/screens/desktop-bowed.png -->
 
-[![check](https://github.com/thaumapolis/aurelia/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/thaumapolis/aurelia/actions/workflows/check.yml) **[▶ Play it live](https://rawcdn.githack.com/thaumapolis/aurelia/d4efe20408ea84363ebd3745ca7a2156706823cc/index.html)**
+[![check](https://github.com/thaumapolis/aurelia/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/thaumapolis/aurelia/actions/workflows/check.yml) **[▶ Play it live](https://thaumapolis.github.io/aurelia/)**
 
 An instrument you draw with your finger. Every line you stretch across the screen becomes a real wave simulation - a thread pinned at both ends, integrated in real time - and the shape you leave in it is the sound you hear.
 
@@ -62,18 +62,16 @@ It sets `text/html` and `Cache-Control: no-store`, because a phone that keeps a 
 
 ### Live, from the repo
 
-**<https://rawcdn.githack.com/thaumapolis/aurelia/d4efe20408ea84363ebd3745ca7a2156706823cc/index.html>** runs the instrument straight out of this repository - no build, no hosting, nothing to install. That works only because the page is one file that asks for nothing else, font included, so there is no second request for a proxy to get wrong. That it is really this file is worth checking rather than taking on faith:
+**<https://thaumapolis.github.io/aurelia/>** runs the instrument from this repository's own page on the org site - no build, nothing to install. That works only because the page is one file that asks for nothing else, font included, so there is no second request the host could get wrong. That it is really this file is worth checking rather than taking on faith:
 
 ```sh
-curl -s https://rawcdn.githack.com/thaumapolis/aurelia/d4efe20408ea84363ebd3745ca7a2156706823cc/index.html | sha256sum
+curl -s https://thaumapolis.github.io/aurelia/ | sha256sum
 sha256sum index.html          # same digest
 ```
 
-The link is pinned to a commit rather than to `main` so it cannot drift under the README. It must name **the commit that last changed `index.html`**, not `HEAD` - HEAD can never contain a pin naming itself, so that version of the rule cannot be satisfied and passes only while the README is uncommitted. `check.sh` phase 6 enforces the real rule and fails when the artifact changes under a stale pin, so the obligation cannot be quietly forgotten. `raw.githack.com/thaumapolis/aurelia/main/index.html` is the moving form and needs no maintenance at all; both serve the same bytes.
+The link names the org site rather than a commit, so there is no pin to maintain and no branch name to rot: [the front page's deploy](https://github.com/thaumapolis/thaumapolis.github.io) copies this repository's committed `index.html` verbatim, on every push to that repository and once a day. The price is that a commit from the last few hours can still be behind there - open [`index.html`](index.html) if you want the exact tip. `check.sh` phase 6 asserts the README still carries that exact URL, because a preview link is the first thing a reader clicks and the one thing a repository can get silently wrong about itself.
 
-Two things to expect. rawgithack puts a one-time **External Content Notice** in front of any HTML it proxies, with an *Open the page* button, so the instrument is behind that click. And it caches, so a fresh push takes a moment to appear on the `main` form - a check shortly after pushing served a pre-font `index.html` for about a minute while the pinned-SHA form was already correct. It is somebody else's server, so treat it as a demo path; the file in this repository is the artifact.
-
-`raw.githubusercontent.com` will not work, and not for the usual reason: GitHub serves it as `text/plain` with a sandboxing content-security-policy, and a browser runs no script from it at all. Stripping that is precisely what rawgithack exists to do.
+It is GitHub Pages, and that is the point. `raw.githubusercontent.com` will not work, and not for the usual reason: GitHub serves it as `text/plain` with a sandboxing content-security-policy, and a browser runs no script from it at all. Pages serves the same bytes as `text/html` with no sandboxing header - and no click-through External Content notice in front of them, which was the cost of the proxy this replaced.
 
 ### The font is embedded, and that is not optional
 

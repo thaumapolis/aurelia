@@ -129,20 +129,19 @@ test('the page is viewport-ready and touch-friendly as served', async () => {
   assert.match(html, /env\(safe-area-inset-/, 'notches and gesture bars need inset handling');
 });
 
-test('the README advertises a commit-pinned live preview link', () => {
+test('the README advertises the org preview link', () => {
   /*
-   * The URL is pinned to a commit so it cannot drift underneath the README.
-   * Which commit is the correct one is a question about git history, and
-   * check.sh phase 6 answers it there, where history and git are both
-   * available. What this asserts is the shape: a full 40-hex SHA, because a
-   * truncated or hand-edited one 404s and this link is the first thing a reader
-   * clicks.
+   * The shape only: that the URL is the org's Pages path for this repository,
+   * trailing slash included, because the front page derives its "Open it" href
+   * from this string. Whether the link serves is answered where the network is,
+   * by the front page build, and whether it serves *this* build is answered by
+   * the deploy that copies index.html into the site.
    */
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(
     readme,
-    /rawcdn\.githack\.com\/thaumapolis\/aurelia\/[0-9a-f]{40}\/index\.html/,
-    'README must carry a commit-pinned rawcdn.githack.com preview link (40-hex SHA, not a branch)',
+    /https:\/\/thaumapolis\.github\.io\/aurelia\//,
+    'README must advertise https://thaumapolis.github.io/aurelia/',
   );
 });
 

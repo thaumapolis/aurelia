@@ -136,37 +136,22 @@ fi
 
 # 6. The published preview link.
 #
-# The README's "Play it live" URL is pinned to a commit so it cannot drift under
-# the document, which trades a rotting link for a maintenance obligation. This
-# is that obligation, enforced.
+# The README advertises the org's own Pages path for this repository. It names
+# neither a branch nor a commit, so the maintenance obligation this phase used
+# to enforce -- renaming a SHA into the README whenever index.html changed, with
+# the trap that HEAD can never contain a pin naming itself -- no longer exists.
 #
-# The rule is deliberately *not* "the pin names HEAD": HEAD can never contain a
-# pin that names itself, so that version is unsatisfiable and passes only when
-# the README is dirty. The commit the link must name is the one that last
-# changed index.html, and the bytes it holds must be the artifact under test.
+# What is left is worth keeping: the URL has to be exactly the org path, because
+# the front page derives its "Open it" href from that string and a link a reader
+# clicks is not the place for a typo. Whether the URL *serves* is checked where
+# the network is: the front page build fetches every advertised link and fails
+# on one that stops serving HTML.
 report "6/6 published preview link"
-PIN=$(sed -n 's|.*rawcdn\.githack\.com/thaumapolis/aurelia/\([0-9a-f]\{40\}\)/index\.html.*|\1|p' README.md | head -n 1)
-if [[ -z $PIN ]]; then
-  fail "README has no commit-pinned rawcdn.githack.com preview link"
-elif ! git cat-file -e "${PIN}^{commit}" 2>/dev/null; then
-  # Say which of the two it is. "Not a commit in this repository" is true of any
-  # pin under a shallow clone, which is how this message once sent someone
-  # hunting for a bad link that was fine - the clone was the problem.
-  if [[ -f .git/shallow ]]; then
-    fail "README pins ${PIN:0:7}, but this is a shallow clone, so history is not available to check it (need fetch-depth 0)"
-  else
-    fail "README pins ${PIN:0:7}, which is not a commit in this repository"
-  fi
+PREVIEW=https://thaumapolis.github.io/aurelia/
+if ! grep -qF "$PREVIEW" README.md; then
+  fail "README does not advertise the org preview link $PREVIEW"
 else
-  LAST=$(git log -1 --format=%H -- index.html)
-  if [[ $PIN != $LAST ]]; then
-    fail "README pins ${PIN:0:7} but index.html last changed at ${LAST:0:7}; republish and update the link"
-  fi
-  # The real property: what that commit serves is byte-for-byte what we just tested.
-  if ! diff -q <(git show "${PIN}:index.html") index.html >/dev/null; then
-    fail "index.html at ${PIN:0:7} differs from the artifact under test"
-  fi
-  printf 'pin %s serves this artifact\n' "${PIN:0:7}"
+  printf '%s advertised in README\n' "$PREVIEW"
 fi
 
 printf '\n'
